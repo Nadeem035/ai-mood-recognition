@@ -31,6 +31,8 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
 
   useEffect(() => {
     const tip = getWellnessTip(mood);
+    console.log('🎭 WellnessPanel - Mood:', mood);
+    console.log('💡 WellnessPanel - Tip:', tip);
     setWellnessTip(tip);
     setCurrentTipIndex(0);
   }, [mood]);
@@ -99,6 +101,18 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
     if (mood.includes('Tired')) return '😴';
     return '😐';
   };
+
+  // Safety check
+  if (!wellnessTip || !wellnessTip.tips || wellnessTip.tips.length === 0) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>Loading wellness tips...</Text>
+          <Text style={styles.errorSubtext}>Mood: {mood}</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -249,6 +263,7 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#f5f5f5',
   },
   // Mood Banner
   moodBanner: {
@@ -488,5 +503,21 @@ const styles = StyleSheet.create({
   },
   bottomSpacing: {
     height: 20,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  errorText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+  },
+  errorSubtext: {
+    fontSize: 14,
+    color: '#666',
   },
 });
