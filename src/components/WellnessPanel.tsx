@@ -25,14 +25,13 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
 }) => {
   const [wellnessTip, setWellnessTip] = useState<WellnessTip>(getWellnessTip(mood));
   const [currentTipIndex, setCurrentTipIndex] = useState(0);
+  const [showTipsModal, setShowTipsModal] = useState(false);
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const waveAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const tip = getWellnessTip(mood);
-    console.log('🎭 WellnessPanel - Mood:', mood);
-    console.log('💡 WellnessPanel - Tip:', tip);
     setWellnessTip(tip);
     setCurrentTipIndex(0);
   }, [mood]);
@@ -115,46 +114,41 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
   }
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Current Mood Display */}
-      <View style={[styles.moodBanner, { backgroundColor: wellnessTip.color }]}>
-        <Text style={styles.moodBannerLabel}>Current Mood</Text>
-        <View style={styles.moodDisplay}>
-          <Text style={styles.moodEmoji}>{getMoodEmoji()}</Text>
-          <Text style={styles.moodText}>{wellnessTip.mood}</Text>
-        </View>
-      </View>
+    <>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Debug Info - Remove after testing */}
 
-      {/* Wellness Tips Card */}
-      <View style={styles.tipCard}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardIcon}>💡</Text>
-          <Text style={styles.cardTitle}>Wellness Tips for You</Text>
-        </View>
-        <Animated.View style={[styles.tipContent, { opacity: fadeAnim }]}>
-          <Text style={styles.tipText}>
-            {wellnessTip.tips[currentTipIndex]}
-          </Text>
-        </Animated.View>
-        <View style={styles.tipProgress}>
-          <View style={styles.tipDots}>
-            {wellnessTip.tips.map((_, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.dot,
-                  index === currentTipIndex && styles.activeDot,
-                ]}
-              />
-            ))}
+        {/* Current Mood Display */}
+        <View style={[styles.moodBanner, { backgroundColor: wellnessTip.color }]}>
+          <Text style={styles.moodBannerLabel}>Current Mood</Text>
+          <View style={styles.moodDisplay}>
+            <Text style={styles.moodEmoji}>{getMoodEmoji()}</Text>
+            <Text style={styles.moodText}>{wellnessTip.mood}</Text>
           </View>
-          <Text style={styles.tipCounter}>
-            {currentTipIndex + 1} of {wellnessTip.tips.length}
-          </Text>
         </View>
-      </View>
 
-      {/* Music Therapy Card */}
+        {/* Quick Tip Preview */}
+        <View style={styles.tipPreviewCard}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardIcon}>💡</Text>
+            <Text style={styles.cardTitle}>Wellness Tips</Text>
+          </View>
+          <Text style={styles.tipPreviewText}>
+            {wellnessTip.tips.length} personalized tips available
+          </Text>
+          <TouchableOpacity 
+            style={styles.viewTipsButton}
+            onPress={() => {
+              console.log('View All Tips button pressed!');
+              setShowTipsModal(true);
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.viewTipsButtonText}>View All Tips →</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Music Therapy Card */}
       <View style={styles.musicCard}>
         <View style={styles.cardHeader}>
           <Animated.Text style={[styles.cardIcon, { transform: [{ scale: pulseAnim }] }]}>
@@ -256,14 +250,64 @@ export const WellnessPanel: React.FC<WellnessPanelProps> = ({
 
       {/* Bottom Spacing */}
       <View style={styles.bottomSpacing} />
-    </ScrollView>
+      </ScrollView>
+
+      {/* Inline Tips Section (avoids nested modal rendering issues) */}
+      {showTipsModal && (
+        <View style={styles.inlineTipsCard}>
+          <View style={styles.inlineHeader}>
+            <Text style={styles.inlineTitle}>💡 Wellness Tips</Text>
+            <TouchableOpacity
+              onPress={() => setShowTipsModal(false)}
+              style={styles.inlineClose}
+            >
+              <Text style={styles.inlineCloseText}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={[styles.inlineMoodBanner, { backgroundColor: wellnessTip.color }]}>
+            <Text style={styles.tipsModalMoodEmoji}>{getMoodEmoji()}</Text>
+            <Text style={styles.tipsModalMoodText}>{wellnessTip.mood}</Text>
+          </View>
+
+          <Text style={styles.tipsModalSubtitle}>
+            {wellnessTip.tips.length} personalized tips for you:
+          </Text>
+
+          {wellnessTip.tips.map((tip, index) => (
+            <View key={index} style={styles.tipModalItem}>
+              <View style={styles.tipModalNumber}>
+                <Text style={styles.tipModalNumberText}>{index + 1}</Text>
+              </View>
+              <Text style={styles.tipModalText}>{tip}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  // Debug Styles - Remove after testing
+  debugBanner: {
+    backgroundColor: '#FFF3CD',
+    padding: 12,
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 8,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#FFD700',
+  },
+  debugText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#856404',
+    textAlign: 'center',
   },
   // Mood Banner
   moodBanner: {
@@ -519,5 +563,202 @@ const styles = StyleSheet.create({
   errorSubtext: {
     fontSize: 14,
     color: '#666',
+  },
+  // Tip Preview Card
+  tipPreviewCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  tipPreviewText: {
+    fontSize: 15,
+    color: '#666',
+    marginBottom: 12,
+  },
+  viewTipsButton: {
+    backgroundColor: '#4CAF50',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  viewTipsButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  // Tips Modal Styles
+  tipsModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  inlineTipsCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 20,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  inlineHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  inlineTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  inlineClose: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inlineCloseText: {
+    fontSize: 18,
+    color: '#666',
+    fontWeight: 'bold',
+  },
+  inlineMoodBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    borderRadius: 14,
+    gap: 12,
+    marginBottom: 12,
+  },
+  tipsModalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 25,
+    width: width - 40,
+    maxHeight: '85%',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 15,
+  },
+  tipsModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    backgroundColor: '#fff',
+  },
+  tipsModalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  tipsModalClose: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tipsModalCloseText: {
+    fontSize: 20,
+    color: '#666',
+    fontWeight: 'bold',
+  },
+  tipsModalScroll: {
+    flex: 1,
+  },
+  tipsModalScrollContent: {
+    paddingBottom: 20,
+  },
+  tipsModalMoodBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+    margin: 16,
+    marginTop: 8,
+    borderRadius: 16,
+    gap: 12,
+  },
+  tipsModalMoodEmoji: {
+    fontSize: 40,
+  },
+  tipsModalMoodText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  tipsModalSubtitle: {
+    fontSize: 17,
+    color: '#333',
+    fontWeight: '600',
+    marginHorizontal: 20,
+    marginBottom: 16,
+    textAlign: 'center',
+    backgroundColor: '#f0f0f0',
+    padding: 12,
+    borderRadius: 8,
+  },
+  tipModalItem: {
+    flexDirection: 'row',
+    backgroundColor: '#ffffff',
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 16,
+    padding: 18,
+    gap: 14,
+    alignItems: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  tipModalNumber: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#4CAF50',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tipModalNumberText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  tipModalText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333',
+    lineHeight: 24,
+    fontWeight: '500',
+  },
+  tipsModalBottom: {
+    height: 30,
   },
 });

@@ -7,6 +7,7 @@ import {
   Animated,
   Dimensions,
   ScrollView,
+  Image,
 } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
@@ -49,6 +50,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header Section */}
           <View style={styles.header}>
+            <Image
+              source={require('../../assets/images/school-logo.png')}
+              style={{ width: "100%", backgroundColor:"#fff", height: 60, marginBottom: 10 }}
+              resizeMode="contain"
+            />
             <Text style={styles.appTitle}>Aura Balance</Text>
             <Text style={styles.brandName}>by BIPS</Text>
             <Text style={styles.subtitle}>
@@ -225,7 +231,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   brandName: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: '600',
     color: 'rgba(255, 255, 255, 0.95)',
     marginTop: 4,
@@ -367,6 +373,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    width:"48%",
     gap: 8,
   },
   moodEmoji: {

@@ -61,10 +61,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onMoodChange }) => {
             ? photo.path 
             : `file://${photo.path}`;
           
-          console.log('📸 Photo captured:', photoPath);
           setFrameUri(photoPath);
         } catch (error) {
-          console.error('❌ Photo capture failed:', error);
+          // Silent error handling in production
         }
       }
     }, 2000); // Capture every 2 seconds

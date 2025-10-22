@@ -1,5 +1,5 @@
 // Music service for mood-based audio
-// Note: For full implementation, you'd need react-native-sound or expo-av
+// Uses react-native-sound if available; gracefully falls back to remote sample audio
 
 export interface MoodSound {
   mood: string;
@@ -63,15 +63,99 @@ export const getMoodSound = (mood: string): MoodSound => {
   return moodSounds['Neutral'];
 };
 
-// Placeholder for future implementation
+let currentPlayer: any = null;
+
+// Lazy import to avoid hard crash if the dependency isn't installed
+let Sound: any = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  Sound = require('react-native-sound');
+  Sound.setCategory('Playback');
+} catch (e) {
+  Sound = null;
+}
+
+const remoteFallbackByType: Record<string, string> = {
+  energetic: 'https://samplelib.com/lib/preview/mp3/sample-3s.mp3',
+  happy: 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
+  calm: 'https://samplelib.com/lib/preview/mp3/sample-9s.mp3',
+  ambient: 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
+  soothing: 'https://samplelib.com/lib/preview/mp3/sample-15s.mp3',
+  uplifting: 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
+  relaxing: 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
+};
+
 export const playMoodMusic = (mood: string): void => {
   const sound = getMoodSound(mood);
-  console.log(`🎵 Playing ${sound.description} for ${mood} mood`);
-  console.log(`🎼 Frequency: ${sound.frequency}Hz`);
-  // TODO: Implement actual audio playback with react-native-sound
+
+  // Stop previous
+  if (currentPlayer) {
+    try { currentPlayer.stop(() => currentPlayer.release()); } catch {}
+    currentPlayer = null;
+  }
+
+  // If react-native-sound is not available, just log
+  if (!Sound) {
+    console.warn('react-native-sound not installed. Playing fallback (no audio).');
+    return;
+  }
+
+  // Try bundled asset first
+  const tryLoadBundled = () => new Promise<void>((resolve, reject) => {
+    try {
+      const player = new Sound(sound.soundFile, Sound.MAIN_BUNDLE, (error: any) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        currentPlayer = player;
+        player.setVolume(1.0);
+        player.play((success: boolean) => {
+          if (!success) {
+            try { player.reset(); } catch {}
+          }
+        });
+        resolve();
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+
+  const tryLoadRemote = () => new Promise<void>((resolve, reject) => {
+    const remoteUrl = remoteFallbackByType[sound.music.type] || remoteFallbackByType['ambient'];
+    try {
+      const player = new Sound(remoteUrl, undefined, (error: any) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        currentPlayer = player;
+        player.setVolume(1.0);
+        player.play((success: boolean) => {
+          if (!success) {
+            try { player.reset(); } catch {}
+          }
+        });
+        resolve();
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+
+  tryLoadBundled().catch(() => {
+    tryLoadRemote().catch(() => {
+      console.warn('Failed to load audio. Ensure assets exist or install react-native-sound.');
+    });
+  });
 };
 
 export const stopMusic = (): void => {
-  console.log('⏹️ Music stopped');
-  // TODO: Implement actual audio stop
+  if (currentPlayer) {
+    try {
+      currentPlayer.stop(() => currentPlayer.release());
+    } catch {}
+    currentPlayer = null;
+  }
 };

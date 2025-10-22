@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
-import { SafeAreaView, StatusBar, StyleSheet, Modal, TouchableOpacity, Text, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { SafeAreaView, StatusBar, StyleSheet, Modal, TouchableOpacity, Text, View, LogBox } from 'react-native';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { CameraView } from './src/components/CameraView';
 import { WellnessPanel } from './src/components/WellnessPanel';
+import { AllWellnessTips } from './src/components/AllWellnessTips';
 import { playMoodMusic, stopMusic } from './src/services/musicService';
+
+// Disable LogBox warnings in production
+if (!__DEV__) {
+  LogBox.ignoreAllLogs(true);
+}
 
 const App = () => {
   const [currentScreen, setCurrentScreen] = useState<'dashboard' | 'camera'>('dashboard');
@@ -66,7 +72,7 @@ const App = () => {
               <View style={styles.modalContainer}>
                 <View style={styles.modalContent}>
                   <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>Wellness & Music</Text>
+                    <Text style={styles.modalTitle}>All Wellness Tips</Text>
                     <TouchableOpacity
                       onPress={() => setShowWellness(false)}
                       style={styles.closeButton}
@@ -74,11 +80,8 @@ const App = () => {
                       <Text style={styles.closeButtonText}>✕</Text>
                     </TouchableOpacity>
                   </View>
-                  <WellnessPanel
-                    mood={currentMood}
-                    onPlayMusic={handlePlayMusic}
-                    isPlaying={isPlayingMusic}
-                  />
+                  {/* Show ALL wellness tips from dashboard */}
+                  <AllWellnessTips />
                 </View>
               </View>
             </Modal>
@@ -95,12 +98,12 @@ const App = () => {
               <Text style={styles.backButtonText}>← Back</Text>
             </TouchableOpacity>
 
-            {/* Wellness Button */}
+            {/* Wellness Button - Bottom Center */}
             <TouchableOpacity
               style={styles.wellnessButton}
               onPress={() => setShowWellness(true)}
             >
-              <Text style={styles.wellnessButtonText}>💚 Wellness Tips</Text>
+              <Text style={styles.wellnessButtonText}>💚 Wellness & Tips</Text>
             </TouchableOpacity>
 
             {/* Wellness Modal */}
@@ -163,22 +166,25 @@ const styles = StyleSheet.create({
   },
   wellnessButton: {
     position: 'absolute',
-    top: 20,
-    right: 20,
+    bottom: 30,
+    left: '50%',
+    marginLeft: -100, // Half of button width for centering
     backgroundColor: '#4CAF50',
-    borderRadius: 25,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    borderRadius: 30,
+    paddingHorizontal: 30,
+    paddingVertical: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.4,
     shadowRadius: 8,
-    elevation: 8,
+    elevation: 10,
     zIndex: 100,
+    minWidth: 200,
+    alignItems: 'center',
   },
   wellnessButtonText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   modalContainer: {
@@ -190,7 +196,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
-    maxHeight: '80%',
+    height: '80%',
+    overflow: 'hidden',
     paddingBottom: 20,
   },
   modalHeader: {
