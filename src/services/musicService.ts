@@ -70,19 +70,20 @@ let Sound: any = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   Sound = require('react-native-sound');
-  Sound.setCategory('Playback');
+  // Enable playback even in silent mode where supported
+  try { Sound.setCategory('Playback', true); } catch { Sound.setCategory('Playback'); }
 } catch (e) {
   Sound = null;
 }
 
-const remoteFallbackByType: Record<string, string> = {
-  energetic: 'https://samplelib.com/lib/preview/mp3/sample-3s.mp3',
-  happy: 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
-  calm: 'https://samplelib.com/lib/preview/mp3/sample-9s.mp3',
-  ambient: 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
-  soothing: 'https://samplelib.com/lib/preview/mp3/sample-15s.mp3',
-  uplifting: 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
-  relaxing: 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
+const remoteFallbackByMood: Record<string, string> = {
+  'Very Happy': 'https://samplelib.com/lib/preview/mp3/sample-3s.mp3',
+  'Happy': 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
+  'Content': 'https://samplelib.com/lib/preview/mp3/sample-9s.mp3',
+  'Neutral': 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
+  'Sad': 'https://samplelib.com/lib/preview/mp3/sample-15s.mp3',
+  'Unhappy': 'https://samplelib.com/lib/preview/mp3/sample-6s.mp3',
+  'Tired': 'https://samplelib.com/lib/preview/mp3/sample-12s.mp3',
 };
 
 export const playMoodMusic = (mood: string): void => {
@@ -123,7 +124,7 @@ export const playMoodMusic = (mood: string): void => {
   });
 
   const tryLoadRemote = () => new Promise<void>((resolve, reject) => {
-    const remoteUrl = remoteFallbackByType[sound.music.type] || remoteFallbackByType['ambient'];
+    const remoteUrl = remoteFallbackByMood[sound.mood] || remoteFallbackByMood['Neutral'];
     try {
       const player = new Sound(remoteUrl, undefined, (error: any) => {
         if (error) {
