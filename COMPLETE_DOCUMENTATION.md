@@ -1,8 +1,8 @@
-# Aura Balance by BIPS - Complete Documentation
+# Complete Documentation
 
 ## 📱 App Overview
 
-**Aura Balance** is an AI-powered emotional wellness companion that uses facial recognition to detect moods and provides personalized wellness tips, music therapy, and activity suggestions.
+**AI-MOOD-RECOGNITION** is an AI-powered emotional wellness companion that uses facial recognition to detect moods and provides personalized wellness tips, music therapy, and activity suggestions.
 
 ### Key Features:
 - 📸 Real-time face detection and mood recognition
