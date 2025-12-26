@@ -326,7 +326,7 @@ Camera → Wellness Panel
 
 ### 1️⃣ App.tsx (Main App Logic)
 
-**Location**: `c:\Users\devgiant\Desktop\faces\FaceMoodApp\App.tsx`
+**Location**: `\ai-mood-recognition\App.tsx`
 
 **Purpose**: Central app controller, manages navigation and state
 
@@ -1229,8 +1229,8 @@ NSMicrophoneUsageDescription
 
 ## 👥 Credits
 
-**Developed by**: BIPS Team
-**App Name**: Aura Balance
+**Developed by**: Nadeem Akram
+**App Name**: AI Mood Recognition
 **Purpose**: Emotional Wellness Companion
 
 ---
