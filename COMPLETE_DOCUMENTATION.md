@@ -371,7 +371,7 @@ interface DashboardScreenProps {
 ```tsx
 <ScrollView>
   {/* Branding */}
-  <Text>✨ Aura Balance</Text>
+  <Text>✨ AI Mood</Text>
   <Text>BY BIPS</Text>
   <Text>AI-Powered Emotional Wellness Companion</Text>
   
