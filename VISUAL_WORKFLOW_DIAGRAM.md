@@ -23,7 +23,6 @@
 │                   DASHBOARDSCREEN.TSX                            │
 │  ┌───────────────────────────────────────────────────────────┐  │
 │  │  ✨ Aura Balance                                          │  │
-│  │  BY BIPS                                                  │  │
 │  │  AI-Powered Emotional Wellness Companion                 │  │
 │  │                                                           │  │
 │  │  ┌─────────────────────────────────────────────────┐     │  │

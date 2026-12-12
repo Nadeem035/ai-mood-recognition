@@ -1,6 +1,6 @@
 # 📚 Aura Balance - Documentation Index
 
-Welcome to the complete documentation for **Aura Balance by BIPS** - an AI-powered emotional wellness companion app.
+Welcome to the complete documentation for **Aura Balance** - an AI-powered emotional wellness companion app.
 
 ---
 
@@ -386,4 +386,4 @@ Happy coding! 🚀
 
 ---
 
-**Aura Balance by BIPS** - Your AI-Powered Emotional Wellness Companion 💚
+**Aura Balance** - Your AI-Powered Emotional Wellness Companion 💚

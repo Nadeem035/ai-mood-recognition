@@ -104,7 +104,6 @@ export const CameraView: React.FC<CameraViewProps> = ({ onMoodChange }) => {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>✨ Aura Balance</Text>
-        <Text style={styles.headerBrand}>by BIPS</Text>
         <Text style={styles.headerSubtitle}>AI-Powered Emotion Recognition</Text>
       </View>
 
@@ -212,17 +211,6 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.8)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
-  },
-  headerBrand: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#ddd',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    marginTop: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   headerSubtitle: {
     fontSize: 14,

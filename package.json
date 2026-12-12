@@ -1,5 +1,5 @@
 {
-  "name": "AuraBalanceByBIPS",
+  "name": "aura-balance",
   "version": "0.0.1",
   "private": true,
   "scripts": {

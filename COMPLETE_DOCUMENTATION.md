@@ -372,7 +372,6 @@ interface DashboardScreenProps {
 <ScrollView>
   {/* Branding */}
   <Text>✨ AI Mood</Text>
-  <Text>BY BIPS</Text>
   <Text>AI-Powered Emotional Wellness Companion</Text>
   
   {/* Main Card */}
